@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studio — Selected Works</title>
+<meta name="description" content="A minimalist art portfolio.">
+
+<style>
+  /* ============================================================
+     FONT
+     ============================================================ */
+  @import url('https://db.onlinewebfonts.com/c/e66905e07608167a84e6ad52f638c3c6?family=Helvetica+Now+Var');
+
+  :root{
+    --bg:            #f4f4f2;
+    --card:          #ffffff;
+    --text:          #161615;
+    --text-muted:    #79796f;
+    --border:        #e3e2dc;
+    --accent:        #161615;
+    --radius:        10px;
+  }
+
+  *{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Helvetica Now Var','Helvetica Neue',Helvetica,Arial,sans-serif;
+  }
+
+  html{ scroll-behavior:smooth; }
+  body{ background:var(--bg); color:var(--text); }
+
+  button{ cursor:pointer; border:none; background:none; }
+  button:disabled{ opacity:0.55; cursor:default; }
+  img{ display:block; max-width:100%; }
+  input{ font:inherit; }
+
+  .hidden{ display:none !important; }
+
+  /* ============================================================
+     HERO  —  fixed background video + centered animated copy
+     ============================================================ */
+  .hero-video{
+    position:fixed;
+    top:0; left:0;
+    width:100%;
+    height:100vh;
+    object-fit:cover;
+    z-index:0;
+  }
+
+  /* Faint scrim so the white hero copy stays legible over any footage.
+     Purely optional — delete this rule if your clip is dark enough on its own. */
+  .hero-scrim{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.22);
+    z-index:0;
+  }
+
+  .hero-section{
+    position:relative;
+    z-index:1;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    height:100vh;
+    padding:70px 32px 32px 32px;
+  }
+
+  .hero-content{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    max-width:720px;
+  }
+
+  .hero-heading{
+    display:flex;
+    flex-wrap:wrap;
+    gap:0.25em;
+    font-size:clamp(26px,3vw,42px);
+    font-weight:700;
+    line-height:1.08;
+    letter-spacing:-0.01em;
+    text-transform:uppercase;
+    color:#fff;
+    margin:0;
+  }
+
+  .hero-heading span{
+    opacity:0;
+    transform:translateY(32px);
+    animation:fadeUp 0.7s cubic-bezier(0.22,1,0.36,1) forwards;
+    animation-play-state:paused;
+  }
+
+  .hero-sub{
+    margin-top:24px;
+    font-size:14px;
+    line-height:1.65;
+    color:rgba(255,255,255,0.85);
+    max-width:260px;
+    opacity:0;
+    transform:translateY(24px);
+    animation:fadeUp 0.7s cubic-bezier(0.22,1,0.36,1) forwards;
+    animation-delay:0.9s;
+    animation-play-state:paused;
+  }
+
+  @keyframes fadeUp{
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .hero-section.in-view .hero-heading span,
+  .hero-section.in-view .hero-sub{
+    animation-play-state:running;
+  }
+
+  .scroll-cue{
+    position:absolute;
+    bottom:28px;
+    left:32px;
+    z-index:1;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:rgba(255,255,255,0.65);
+  }
+
+  @media (max-width:900px){
+    .hero-section{ padding:90px 18px 32px 18px; }
+  }
+
+  /* ============================================================
+     MAIN
+     ============================================================ */
+  main{
+    position:relative;
+    z-index:1;
+    background:var(--bg);
+    border-top-left-radius:24px;
+    border-top-right-radius:24px;
+    box-shadow:0 -20px 40px rgba(0,0,0,0.15);
+  }
+
+  .topbar{
+    position:sticky;
+    top:0;
+    z-index:5;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:22px 32px;
+    background:rgba(244,244,242,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+
+  .brand{
+    font-size:14px;
+    font-weight:700;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+  }
+
+  .btn-manage{
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:0.03em;
+    text-transform:uppercase;
+    padding:9px 18px;
+    border:1px solid var(--accent);
+    border-radius:100px;
+    color:var(--accent);
+    transition:background .15s ease, color .15s ease;
+  }
+  .btn-manage:hover{ background:var(--accent); color:#fff; }
+  .btn-manage.is-admin{ background:var(--accent); color:#fff; }
+
+  .gallery-header{ padding:48px 32px 8px; }
+  .gallery-header h1{
+    font-size:clamp(22px,2.4vw,30px);
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  .gallery-header p{
+    margin-top:6px;
+    font-size:13px;
+    color:var(--text-muted);
+  }
+
+  .admin-panel{
+    margin:24px 32px 0;
+    padding:24px;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+  }
+  .admin-panel h3{
+    font-size:14px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    margin-bottom:4px;
+  }
+  .admin-panel > p.hint{
+    font-size:12px;
+    color:var(--text-muted);
+    margin-bottom:18px;
+  }
+  .form-row{ margin-bottom:14px; }
+  .form-row label{
+    display:block;
+    font-size:11px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    color:var(--text-muted);
+    margin-bottom:6px;
+  }
+  .form-row input[type="text"],
+  .form-row input[type="url"]{
+    width:100%;
+    padding:11px 13px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    font-size:14px;
+    background:#fbfbfa;
+  }
+  .form-row input[type="file"]{ font-size:13px; width:100%; }
+  .or-divider{
+    text-align:center;
+    font-size:11px;
+    color:var(--text-muted);
+    letter-spacing:0.05em;
+    margin:14px 0;
+    text-transform:uppercase;
+  }
+  .btn-primary{
+    padding:11px 22px;
+    background:var(--accent);
+    color:#fff;
+    border-radius:8px;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:0.02em;
+  }
+  .btn-ghost{
+    padding:11px 22px;
+    background:transparent;
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:8px;
+    font-size:13px;
+    font-weight:600;
+  }
+  .admin-msg{ margin-top:10px; font-size:12px; }
+  .admin-msg.error{ color:#b3261e; }
+  .admin-msg.success{ color:#1a7f37; }
+
+  .gallery-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+    gap:26px;
+    padding:32px 32px 90px;
+  }
+
+  .art-card{ display:flex; flex-direction:column; }
+  .art-image-wrap{
+    position:relative;
+    aspect-ratio:4/5;
+    overflow:hidden;
+    border-radius:var(--radius);
+    background:#e9e9e5;
+    border:1px solid var(--border);
+    cursor:zoom-in;
+  }
+  .art-image-wrap img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    transition:transform .35s ease;
+  }
+  .art-card:hover .art-image-wrap img{ transform:scale(1.035); }
+
+  .remove-btn{
+    position:absolute;
+    top:10px;
+    right:10px;
+    width:28px;
+    height:28px;
+    border-radius:50%;
+    background:rgba(20,20,18,0.75);
+    color:#fff;
+    font-size:16px;
+    line-height:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    transition:opacity .15s ease;
+    z-index:2;
+  }
+  .art-card:hover .remove-btn{ opacity:1; }
+
+  .art-caption{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    margin-top:10px;
+    font-size:13px;
+  }
+  .art-index{ font-size:11px; color:var(--text-muted); min-width:20px; }
+  .art-title{ font-weight:500; color:var(--text); }
+
+  .empty-state{
+    grid-column:1/-1;
+    text-align:center;
+    padding:60px 20px;
+    color:var(--text-muted);
+    font-size:13px;
+    border:1px dashed var(--border);
+    border-radius:var(--radius);
+  }
+
+  /* ============================================================
+     LIGHTBOX
+     ============================================================ */
+  .lightbox{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(10,10,9,0.94);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s ease;
+    padding:40px;
+  }
+  .lightbox.is-open{ opacity:1; pointer-events:auto; }
+  .lightbox img{ max-width:90vw; max-height:85vh; object-fit:contain; border-radius:4px; }
+  .lightbox-close{
+    position:absolute;
+    top:22px;
+    right:28px;
+    color:#fff;
+    font-size:32px;
+    line-height:1;
+    font-weight:300;
+    z-index:2;
+  }
+  .lightbox-caption{
+    position:absolute;
+    bottom:26px;
+    left:0;
+    right:0;
+    text-align:center;
+    color:rgba(255,255,255,0.7);
+    font-size:12px;
+    letter-spacing:0.02em;
+  }
+
+  /* ============================================================
+     PASSWORD MODAL
+     ============================================================ */
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    z-index:60;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(10,10,9,0.55);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .15s ease;
+  }
+  .modal-overlay.is-open{ opacity:1; pointer-events:auto; }
+  .modal-card{
+    width:100%;
+    max-width:320px;
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:26px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.25);
+  }
+  .modal-card h3{ font-size:15px; font-weight:700; margin-bottom:4px; }
+  .modal-card p{ font-size:12px; color:var(--text-muted); margin-bottom:16px; }
+  .modal-card input{
+    width:100%;
+    padding:11px 13px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    font-size:14px;
+    margin-bottom:14px;
+    background:#fbfbfa;
+  }
+  .modal-actions{ display:flex; justify-content:flex-end; gap:8px; }
+  .modal-error{ font-size:12px; color:#b3261e; margin-top:10px; margin-bottom:0; }
+
+  /* ============================================================
+     RESPONSIVE
+     ============================================================ */
+  @media (max-width:640px){
+    .topbar{ padding:18px 20px; }
+    .gallery-header{ padding:36px 20px 4px; }
+    .admin-panel{ margin:20px 20px 0; }
+    .gallery-grid{ padding:24px 20px 70px; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:16px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ================= HERO ================= -->
+  <video class="hero-video" autoplay muted loop playsinline
+    src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260514_135830_bb6491d1-9b66-4aec-9722-13b4dfe3fb46.mp4">
+  </video>
+  <div class="hero-scrim"></div>
+
+  <section class="hero-section" id="hero">
+    <div class="hero-content">
+      <h2 class="hero-heading" id="heroHeading"></h2>
+      <p class="hero-sub">We provide all-in-one AI automation services in one place.</p>
+    </div>
+    <div class="scroll-cue">Scroll to explore ↓</div>
+  </section>
+
+  <!-- ================= MAIN SITE ================= -->
+  <main>
+
+    <header class="topbar">
+      <div class="brand">Studio</div>
+      <button class="btn-manage" id="manageBtn">Manage Store</button>
+    </header>
+
+    <div class="gallery-header">
+      <h1>Selected Works</h1>
+      <p>A living collection of pieces, added and curated over time.</p>
+    </div>
+
+    <section class="admin-panel hidden" id="adminPanel">
+      <h3>Add new artwork</h3>
+      <p class="hint">Upload a file from this device, or paste a hosted image URL. Either way it's saved to the shared gallery — every visitor, on every device, will see it.</p>
+
+      <div class="form-row">
+        <label for="artTitle">Title</label>
+        <input type="text" id="artTitle" placeholder="Untitled">
+      </div>
+
+      <div class="form-row">
+        <label for="artFile">Upload image (max ~3MB)</label>
+        <input type="file" id="artFile" accept="image/*">
+      </div>
+
+      <div class="or-divider">— or —</div>
+
+      <div class="form-row">
+        <label for="artUrl">Image URL</label>
+        <input type="url" id="artUrl" placeholder="https://i.imgur.com/example.jpg">
+      </div>
+
+      <button class="btn-primary" id="addArtBtn">Add artwork</button>
+      <p class="admin-msg hidden" id="adminMsg"></p>
+    </section>
+
+    <section class="gallery-grid" id="gallery"></section>
+
+  </main>
+
+  <!-- ================= LIGHTBOX ================= -->
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightboxClose">&times;</button>
+    <img id="lightboxImg" src="" alt="">
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  <!-- ================= PASSWORD MODAL ================= -->
+  <div class="modal-overlay" id="passwordModal">
+    <div class="modal-card">
+      <h3>Owner access</h3>
+      <p>Enter the store password to manage artworks.</p>
+      <input type="password" id="passwordInput" placeholder="Password" autocomplete="off">
+      <div class="modal-actions">
+        <button class="btn-ghost" id="passwordCancel">Cancel</button>
+        <button class="btn-primary" id="passwordSubmit">Enter</button>
+      </div>
+      <p class="modal-error hidden" id="passwordError">Incorrect password. Try again.</p>
+    </div>
+  </div>
+
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     0. CONFIG
+     ============================================================ */
+  const API_BASE   = "/api";              // same-origin, since both the site and
+                                            // the functions are served by Vercel
+  const SESSION_KEY = "artGalleryAdminSession"; // sessionStorage: { token, expiresAt }
+
+  /* ============================================================
+     1. HERO — word-by-word staggered fade-up on scroll into view
+     ============================================================ */
+  const HERO_TEXT = "WE BUILD END-TO-END AI AUTOMATION SYSTEMS.";
+  const heroHeading = document.getElementById("heroHeading");
+
+  HERO_TEXT.split(" ").forEach((word, i) => {
+    const span = document.createElement("span");
+    span.textContent = word;
+    span.style.animationDelay = (0.15 + i * 0.08).toFixed(2) + "s";
+    heroHeading.appendChild(span);
+  });
+
+  const heroSection = document.getElementById("hero");
+  const heroObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        heroSection.classList.add("in-view");
+        heroObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  heroObserver.observe(heroSection);
+
+  /* ============================================================
+     2. ADMIN SESSION (token comes from POST /api/login)
+     ============================================================ */
+  let isAdmin    = false;
+  let adminToken = null;
+
+  (function restoreSession(){
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+      if (saved && saved.token && saved.expiresAt > Date.now()) {
+        isAdmin = true;
+        adminToken = saved.token;
+      }
+    } catch (e) { /* ignore malformed session data */ }
+  })();
+
+  function persistSession(token){
+    const expiresAt = Number(token.split(".")[0]);
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ token, expiresAt }));
+  }
+
+  function clearSession(){
+    sessionStorage.removeItem(SESSION_KEY);
+  }
+
+  function handleAuthExpired(){
+    isAdmin = false;
+    adminToken = null;
+    clearSession();
+    refreshAdminUI();
+    alert("Your admin session expired. Please log in again.");
+  }
+
+  const manageBtn      = document.getElementById("manageBtn");
+  const adminPanel      = document.getElementById("adminPanel");
+  const passwordModal    = document.getElementById("passwordModal");
+  const passwordInput    = document.getElementById("passwordInput");
+  const passwordError    = document.getElementById("passwordError");
+  const passwordSubmit   = document.getElementById("passwordSubmit");
+  const passwordCancel   = document.getElementById("passwordCancel");
+
+  async function refreshAdminUI(){
+    adminPanel.classList.toggle("hidden", !isAdmin);
+    manageBtn.textContent = isAdmin ? "Exit admin" : "Manage Store";
+    manageBtn.classList.toggle("is-admin", isAdmin);
+    await renderGallery();
+  }
+
+  function openPasswordModal(){
+    passwordError.classList.add("hidden");
+    passwordInput.value = "";
+    passwordModal.classList.add("is-open");
+    setTimeout(() => passwordInput.focus(), 50);
+  }
+
+  function closePasswordModal(){
+    passwordModal.classList.remove("is-open");
+  }
+
+  async function attemptLogin(){
+    passwordSubmit.disabled = true;
+    passwordError.classList.add("hidden");
+    try {
+      const res = await fetch(`${API_BASE}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: passwordInput.value })
+      });
+      if (!res.ok) throw new Error("bad credentials");
+      const data = await res.json();
+
+      isAdmin = true;
+      adminToken = data.token;
+      persistSession(data.token);
+      closePasswordModal();
+      await refreshAdminUI();
+    } catch (e) {
+      passwordError.classList.remove("hidden");
+    } finally {
+      passwordSubmit.disabled = false;
+    }
+  }
+
+  manageBtn.addEventListener("click", () => {
+    if (isAdmin){
+      isAdmin = false;
+      adminToken = null;
+      clearSession();
+      refreshAdminUI();
+    } else {
+      openPasswordModal();
+    }
+  });
+
+  passwordSubmit.addEventListener("click", attemptLogin);
+  passwordCancel.addEventListener("click", closePasswordModal);
+  passwordInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") attemptLogin();
+    if (e.key === "Escape") closePasswordModal();
+  });
+  passwordModal.addEventListener("click", (e) => {
+    if (e.target === passwordModal) closePasswordModal();
+  });
+
+  /* ============================================================
+     3. GALLERY — fetched from /api/artworks (backed by Sanity)
+     ============================================================ */
+  const galleryEl = document.getElementById("gallery");
+  let currentGallery = []; // cache of the last fetched list, used by the lightbox
+
+  function escapeHtml(str){
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  async function renderGallery(){
+    galleryEl.innerHTML = `<div class="empty-state">Loading…</div>`;
+
+    try {
+      const res = await fetch(`${API_BASE}/artworks`);
+      if (!res.ok) throw new Error("failed to load");
+      currentGallery = await res.json();
+    } catch (e) {
+      galleryEl.innerHTML = `<div class="empty-state">Couldn't load the gallery. Refresh to try again.</div>`;
+      return;
+    }
+
+    if (currentGallery.length === 0){
+      galleryEl.innerHTML = `<div class="empty-state">No artworks yet. ${isAdmin ? "Use the panel above to add one." : ""}</div>`;
+      return;
+    }
+
+    galleryEl.innerHTML = "";
+    currentGallery.forEach((art, idx) => {
+      const card = document.createElement("div");
+      card.className = "art-card";
+      card.innerHTML = `
+        <div class="art-image-wrap" data-id="${art.id}">
+          <img src="${art.src}" alt="${escapeHtml(art.title)}" loading="lazy">
+          ${isAdmin ? `<button class="remove-btn" data-id="${art.id}" title="Remove artwork">&times;</button>` : ""}
+        </div>
+        <div class="art-caption">
+          <span class="art-index">${String(idx + 1).padStart(2,"0")}</span>
+          <span class="art-title">${escapeHtml(art.title)}</span>
+        </div>
+      `;
+      galleryEl.appendChild(card);
+    });
+  }
+
+  async function removeArtwork(id, title){
+    if (!confirm(`Remove "${title}"?`)) return;
+    try {
+      const res = await fetch(`${API_BASE}/artworks/${id}`, {
+        method: "DELETE",
+        headers: { "x-admin-token": adminToken }
+      });
+      if (res.status === 401) return handleAuthExpired();
+      if (!res.ok) throw new Error("delete failed");
+      await renderGallery();
+    } catch (e) {
+      alert("Could not remove that artwork. Please try again.");
+    }
+  }
+
+  galleryEl.addEventListener("click", (e) => {
+    const removeBtn = e.target.closest(".remove-btn");
+    if (removeBtn){
+      e.stopPropagation();
+      const art = currentGallery.find(a => a.id === removeBtn.dataset.id);
+      if (art) removeArtwork(art.id, art.title);
+      return;
+    }
+
+    const wrap = e.target.closest(".art-image-wrap");
+    if (wrap){
+      const art = currentGallery.find(a => a.id === wrap.dataset.id);
+      if (art) openLightbox(art);
+    }
+  });
+
+  /* ============================================================
+     4. LIGHTBOX
+     ============================================================ */
+  const lightbox        = document.getElementById("lightbox");
+  const lightboxImg      = document.getElementById("lightboxImg");
+  const lightboxCaption  = document.getElementById("lightboxCaption");
+  const lightboxClose    = document.getElementById("lightboxClose");
+
+  function openLightbox(art){
+    lightboxImg.src = art.src;
+    lightboxImg.alt = art.title;
+    lightboxCaption.textContent = art.title;
+    lightbox.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeLightbox(){
+    lightbox.classList.remove("is-open");
+    document.body.style.overflow = "";
+  }
+
+  lightboxClose.addEventListener("click", closeLightbox);
+  lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape"){
+      if (lightbox.classList.contains("is-open")) closeLightbox();
+      if (passwordModal.classList.contains("is-open")) closePasswordModal();
+    }
+  });
+
+  /* ============================================================
+     5. ADMIN — add artwork (local file → Base64, or direct URL)
+     ============================================================ */
+  const artTitleInput = document.getElementById("artTitle");
+  const artFileInput  = document.getElementById("artFile");
+  const artUrlInput   = document.getElementById("artUrl");
+  const addArtBtn      = document.getElementById("addArtBtn");
+  const adminMsg        = document.getElementById("adminMsg");
+
+  function showAdminMsg(text, type){
+    adminMsg.textContent = text;
+    adminMsg.className = "admin-msg " + type;
+    adminMsg.classList.remove("hidden");
+  }
+
+  function fileToBase64(file){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  addArtBtn.addEventListener("click", async () => {
+    const file  = artFileInput.files[0];
+    const url   = artUrlInput.value.trim();
+    const title = artTitleInput.value.trim();
+
+    if (!file && !url){
+      showAdminMsg("Choose a file or paste an image URL first.", "error");
+      return;
+    }
+
+    // Vercel serverless functions cap request bodies at roughly 4.5MB, and
+    // base64 inflates a file's size by about a third — so keep raw uploads
+    // well under that. For bigger images, use a hosted URL instead.
+    if (file && file.size > 3 * 1024 * 1024){
+      showAdminMsg("That file is too large (max ~3MB). Try a smaller image or use a hosted URL instead.", "error");
+      return;
+    }
+
+    addArtBtn.disabled = true;
+    showAdminMsg("Uploading…", "success");
+
+    try {
+      const payload = { title };
+      if (file){
+        payload.imageBase64 = await fileToBase64(file);
+        payload.filename = file.name;
+        payload.contentType = file.type;
+      } else {
+        payload.imageUrl = url;
+      }
+
+      const res = await fetch(`${API_BASE}/artworks`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-token": adminToken
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.status === 401) return handleAuthExpired();
+      if (!res.ok) throw new Error("upload failed");
+
+      artTitleInput.value = "";
+      artFileInput.value = "";
+      artUrlInput.value = "";
+      showAdminMsg("Artwork added.", "success");
+      await renderGallery();
+    } catch (e) {
+      showAdminMsg("Something went wrong adding that artwork. Please try again.", "error");
+    } finally {
+      addArtBtn.disabled = false;
+    }
+  });
+
+  /* ============================================================
+     6. INITIAL RENDER
+     ============================================================ */
+  refreshAdminUI();
+
+})();
+</script>
+</body>
+</html>

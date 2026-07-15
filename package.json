@@ -1,0 +1,12 @@
+{
+  "name": "art-portfolio-vercel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minimalist art portfolio with a Sanity-backed Vercel serverless API",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@sanity/client": "^6.0.0"
+  }
+}
